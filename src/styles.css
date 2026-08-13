@@ -1,0 +1,111 @@
+/**
+ * レビューオーバーレイのスタイル基盤。
+ *
+ * 色・角丸・影・タイポは全て `--ro-*` の CSS 変数を介して参照する。
+ * ここで定義しているのはニュートラルなデフォルト値で、ホストアプリ側の
+ * グローバル CSS で `:root { --ro-accent: ...; }` のように上書きすれば
+ * ホストのデザイントークンへ寄せられる。
+ *
+ * このファイルは素の CSS（Tailwind ディレクティブを含まない）なので、
+ * ホストの CSS パイプラインの構成を問わず import できる。
+ */
+
+:root {
+  /* サーフェス */
+  --ro-surface: #ffffff;
+  --ro-surface-muted: #f1f5f9;
+  --ro-surface-accent: #4f46e5;
+  --ro-surface-accent-soft: #e0e7ff;
+  --ro-surface-overlay: rgb(15 23 42 / 45%);
+
+  /* テキスト */
+  --ro-text-high: #0f172a;
+  --ro-text-medium: #475569;
+  --ro-text-low: #94a3b8;
+  --ro-text-on-accent: #ffffff;
+
+  /* ボーダー */
+  --ro-border-low: #e2e8f0;
+  --ro-border-medium: #cbd5e1;
+  --ro-border-accent: #4f46e5;
+  --ro-border-caution: #d97706;
+
+  /* アクセント・セマンティック */
+  --ro-accent: #4f46e5;
+  --ro-accent-strong: #4338ca;
+  --ro-danger: #dc2626;
+  --ro-danger-surface: #fef2f2;
+  --ro-success: #16a34a;
+  --ro-success-surface: #f0fdf4;
+  --ro-warning: #d97706;
+  --ro-warning-surface: #fffbeb;
+  --ro-info: #2563eb;
+  --ro-info-surface: #eff6ff;
+
+  /*
+   * ツールクローム（常時画面に出るツールバー・折りたたみストリップ）専用の面。
+   * ホストアプリの面と視覚的に混ざらないよう、既定で暗色に固定している
+   * （DevTools のツールバーと同じ考え方）。ホスト側で上書きすれば明色にも寄せられる。
+   */
+  --ro-chrome-surface: #1e293b;
+  --ro-chrome-surface-hover: #334155;
+  --ro-chrome-border: #475569;
+  --ro-chrome-text: #e2e8f0;
+  --ro-chrome-text-strong: #f8fafc;
+  --ro-chrome-accent: #818cf8;
+  --ro-chrome-accent-strong: #6366f1;
+  --ro-chrome-text-on-accent: #0f172a;
+  --ro-chrome-alert: #fbbf24;
+
+  /*
+   * 重ね順。ツールクロームはホストアプリの通常 UI（ヘッダー・モーダル等）より前面に出す。
+   * 注意: Clerk の開発ウィジェットのように z-index に 2147483647（32bit int の最大値）を
+   * 使う第三者ウィジェットには z-index 競争では勝てない（同値にしても DOM 順で決まる）。
+   * ここでの引き上げは「アプリ本体の UI に埋もれない」ための対策であり、第三者ウィジェットに
+   * 覆われた場合の操作経路はキーボードショートカット（review-toolbar.tsx）が担う。
+   * ホスト側で `:root { --ro-z-chrome: 60; }` のように上書きできる。
+   */
+  --ro-z-layer: 2147482900;
+  --ro-z-chrome: 2147483000;
+  --ro-z-panel: 2147483100;
+  --ro-z-hint: 2147483200;
+
+  /* 形状 */
+  --ro-radius-sm: 0.375rem;
+  --ro-radius-md: 0.625rem;
+  --ro-radius-lg: 0.875rem;
+  --ro-shadow-md: 0 4px 12px rgb(15 23 42 / 15%);
+  --ro-shadow-lg: 0 12px 32px rgb(15 23 42 / 20%);
+
+  /* タイポ */
+  --ro-font-sans: system-ui, sans-serif;
+  --ro-font-mono: ui-monospace, monospace;
+}
+
+/* タイポユーティリティ。ホスト側のユーティリティ名と衝突しないよう ro- 接頭辞を付ける。 */
+.ro-typo-body-xs {
+  font-size: 0.6875rem;
+  line-height: 1rem;
+}
+
+.ro-typo-body-sm {
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+}
+
+.ro-typo-label-sm {
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  font-weight: 600;
+}
+
+.ro-typo-title-sm {
+  font-size: 1rem;
+  line-height: 1.5rem;
+  font-weight: 700;
+}
+
+/* オーバーレイ由来の要素はホストのフォント設定に依存させない。 */
+[data-comment-ui] {
+  font-family: var(--ro-font-sans);
+}

@@ -141,9 +141,23 @@ describe("fetchViewer", () => {
 });
 
 describe("signInUrl", () => {
-  it("戻り先を encode して付ける", () => {
+  it("既定は汎用パスで、戻り先を encode して付ける", () => {
     expect(signInUrl(config, "http://localhost:3000/products?q=1")).toBe(
-      "https://review.example.com/api/auth/github/start?returnTo=http%3A%2F%2Flocalhost%3A3000%2Fproducts%3Fq%3D1",
+      "https://review.example.com/api/auth/start?returnTo=http%3A%2F%2Flocalhost%3A3000%2Fproducts%3Fq%3D1",
+    );
+  });
+
+  it("文字列を渡すとパスだけ差し替わる", () => {
+    expect(signInUrl({ ...config, signIn: "/login" }, "http://localhost:3000/")).toBe(
+      "https://review.example.com/login?returnTo=http%3A%2F%2Flocalhost%3A3000%2F",
+    );
+  });
+
+  it("関数を渡すと URL 全体を組み立てられる", () => {
+    const build = ({ apiBaseUrl, returnTo }: { apiBaseUrl: string; returnTo: string }) =>
+      `${apiBaseUrl}/oauth?next=${encodeURIComponent(returnTo)}`;
+    expect(signInUrl({ ...config, signIn: build }, "http://localhost:3000/")).toBe(
+      "https://review.example.com/oauth?next=http%3A%2F%2Flocalhost%3A3000%2F",
     );
   });
 });

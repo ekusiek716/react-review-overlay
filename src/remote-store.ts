@@ -24,6 +24,16 @@ export interface RemoteConfig {
   apiBaseUrl: string;
   /** リポジトリ相当の識別子。消費プロダクトごとに固定する。 */
   projectKey: string;
+  /**
+   * ログイン開始 URL の組み立て方。未指定なら
+   * `{apiBaseUrl}/api/auth/start?returnTo={戻り先}` を使う。
+   *
+   * - 文字列を渡すと、既定パス `/api/auth/start` の代わりに使う
+   *   （`returnTo` クエリは付いたまま。例: `"/login"`）。
+   * - 関数を渡すと URL 全体を自前で組み立てられる。クエリ名を変えたい・
+   *   固定の認可エンドポイントへ飛ばしたい場合はこちら。
+   */
+  signIn?: string | ((input: { apiBaseUrl: string; returnTo: string }) => string);
 }
 
 export class RemoteError extends Error {
@@ -131,7 +141,15 @@ export async function deleteRemoteThread(config: RemoteConfig, id: string): Prom
   });
 }
 
-/** GitHub ログインを開始する URL。戻り先には今見ている画面を渡す。 */
+/** 既定のログイン開始パス。認証方式は問わない（GitHub 固有ではない）。 */
+export const DEFAULT_SIGN_IN_PATH = "/api/auth/start";
+
+/** ログインを開始する URL。戻り先には今見ている画面を渡す。 */
 export function signInUrl(config: RemoteConfig, returnTo: string): string {
-  return `${config.apiBaseUrl}/api/auth/github/start?returnTo=${encodeURIComponent(returnTo)}`;
+  const { apiBaseUrl, signIn } = config;
+  if (typeof signIn === "function") {
+    return signIn({ apiBaseUrl, returnTo });
+  }
+  const path = signIn ?? DEFAULT_SIGN_IN_PATH;
+  return `${apiBaseUrl}${path}?returnTo=${encodeURIComponent(returnTo)}`;
 }

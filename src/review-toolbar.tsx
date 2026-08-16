@@ -343,8 +343,8 @@ export function ReviewToolbar({
             variant="ghost"
             size="icon"
             className={["rounded-full", chromeGhost].join(" ")}
-            aria-label="GitHub でログインしてレビューに参加する"
-            {...tipProps("GitHub でログインするとコメントを共有できます")}
+            aria-label="ログインしてレビューに参加する"
+            {...tipProps("ログインするとコメントを共有できます")}
             onClick={() => {
               window.location.href = signInHref;
             }}

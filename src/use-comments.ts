@@ -237,10 +237,10 @@ function useRemoteComments(input: RemoteConfig, target: string, enabled: boolean
   // 消費側は `{ remote: { apiBaseUrl, projectKey } }` をインラインで渡すのが自然なので、
   // オブジェクトの同一性に依存すると再レンダリングのたびに再取得してしまう。
   // 実際に効く値だけを依存に取り、設定は値から組み直す。
-  const { apiBaseUrl, projectKey } = input;
+  const { apiBaseUrl, projectKey, signIn } = input;
   const config = useMemo<RemoteConfig>(
-    () => ({ apiBaseUrl, projectKey }),
-    [apiBaseUrl, projectKey],
+    () => ({ apiBaseUrl, projectKey, signIn }),
+    [apiBaseUrl, projectKey, signIn],
   );
   const [threads, setThreads] = useState<CommentThread[]>([]);
   const [viewer, setViewer] = useState<CommentAuthor | null>(null);

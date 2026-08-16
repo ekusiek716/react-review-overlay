@@ -29,7 +29,7 @@ pnpm add -D react-review-overlay
 レイヤーも描画されず、共有サーバーへの通信も発生しない。ステージング等で本番ビルドのまま
 使いたい場合だけ `useCommentShell(target, { enabled: true })` で明示的に有効化する。
 
-React 19 / React DOM 19 が peer 依存。
+React / React DOM の 18.2 以降（18 系・19 系）が peer 依存。
 
 ### 2. Tailwind のスキャン対象に含める
 
@@ -221,12 +221,27 @@ const shell = useCommentShell(pathname, {
 ログインボタンに変わる。押すと次の URL へ遷移する。
 
 ```
-{apiBaseUrl}/api/auth/github/start?returnTo={現在の画面 URL}
+{apiBaseUrl}/api/auth/start?returnTo={現在の画面 URL}
 ```
 
-サーバーはこのパスで認証を開始し（GitHub OAuth に限らず、任意の認証方式でよい）、完了後に
-`returnTo` のオリジンが許可済みであることを確認したうえでそこへ戻し、Cookie セッションを
-張ればよい。
+サーバーはこのパスで認証を開始し（認証方式は問わない。GitHub OAuth でも社内 IdP でもよい）、
+完了後に `returnTo` のオリジンが許可済みであることを確認したうえでそこへ戻し、Cookie
+セッションを張ればよい。
+
+この URL は `remote.signIn` で上書きできる。
+
+```tsx
+// パスだけ差し替える（returnTo クエリはそのまま付く）
+remote={{ apiBaseUrl, projectKey, signIn: "/login" }}
+
+// URL 全体を自前で組み立てる（クエリ名を変えたい場合など）
+remote={{
+  apiBaseUrl,
+  projectKey,
+  signIn: ({ apiBaseUrl, returnTo }) =>
+    `${apiBaseUrl}/oauth/authorize?next=${encodeURIComponent(returnTo)}`,
+}}
+```
 
 ## 見た目のカスタマイズ
 
